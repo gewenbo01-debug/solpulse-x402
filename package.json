@@ -1,0 +1,26 @@
+{
+  "name": "solpulse-x402",
+  "version": "1.0.0",
+  "description": "Zero-API-key Solana mainnet priority-fee percentile oracle, Jito tip floor, transaction balance-delta inspector, and SPL/Token-2022 mint rug scanner via x402 Base USDC & MCP.",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "solpulse-x402": "bin/cli.mjs"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/verify.mjs"
+  },
+  "keywords": [
+    "solana-priority-fee",
+    "solana-rpc",
+    "jito-tip",
+    "spl-token-audit",
+    "token-2022",
+    "mcp",
+    "x402",
+    "usdc",
+    "ai-agent"
+  ],
+  "license": "MIT"
+}
