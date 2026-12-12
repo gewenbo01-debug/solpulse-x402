@@ -38,10 +38,76 @@ function buildAccept(amountAtomic, description, resourceUrl) {
 }
 
 export function buildX402Catalog(baseUrl = CANONICAL_URL) {
+  const endpoints = [
+    {
+      method: "GET",
+      url: `${baseUrl}/api/sol/priority-fees`,
+      pricing: "$0.002 USDC (Base)",
+      description:
+        "Live Solana mainnet compute-unit priority-fee percentiles (p25/p50/p75/p90), Jito tip floor, and 200k/400k/1.4M CU swap USD costs",
+      accepts: buildAccept(
+        PRICING.priorityFeesAtomic,
+        "Solana priority-fee percentile oracle & Jito bundle tip floor ($0.002 Base USDC)",
+        `${baseUrl}/api/sol/priority-fees`
+      ),
+    },
+    {
+      method: "GET",
+      url: `${baseUrl}/api/sol/tx-inspect`,
+      pricing: "$0.002 USDC (Base)",
+      description:
+        "Live Solana transaction confirmation status, computeUnitsConsumed, USD fee & pre/post SOL + SPL balance deltas",
+      accepts: buildAccept(
+        PRICING.txInspectAtomic,
+        "Solana tx confirmation, compute units & balance-delta inspector ($0.002 Base USDC)",
+        `${baseUrl}/api/sol/tx-inspect`
+      ),
+    },
+    {
+      method: "GET",
+      url: `${baseUrl}/api/sol/mint-audit`,
+      pricing: "$0.002 USDC (Base)",
+      description:
+        "Live SPL/Token-2022 mintAuthority, freezeAuthority, top-10 holder concentration & DexScreener liquidity rug audit",
+      accepts: buildAccept(
+        PRICING.mintAuditAtomic,
+        "Solana SPL/Token-2022 mint rug & liquidity audit ($0.002 Base USDC)",
+        `${baseUrl}/api/sol/mint-audit`
+      ),
+    },
+    {
+      method: "GET",
+      url: `${baseUrl}/api/sample/priority-fees`,
+      pricing: "FREE",
+      description: "Calibrated Solana priority-fee & Jito tip floor sample",
+    },
+    {
+      method: "GET",
+      url: `${baseUrl}/api/sample/tx-inspect`,
+      pricing: "FREE",
+      description: "Calibrated Solana transaction balance-delta & CU sample",
+    },
+    {
+      method: "GET",
+      url: `${baseUrl}/api/sample/mint-audit`,
+      pricing: "FREE",
+      description: "Calibrated SPL/Token-2022 mint & freeze authority audit sample",
+    },
+  ];
+
   return {
     version: "x402/2",
     x402Version: 2,
     service: `${SERVICE_NAME} — Solana Priority-Fee Oracle, Jito Tip Floor, Tx Balance-Delta Inspector & SPL Mint Rug Scanner`,
+    payTo: PAY_TO_ADDRESS,
+    network: "eip155:8453",
+    sampleUrl: `${baseUrl}/api/sample/priority-fees`,
+    resources: [
+      `${baseUrl}/api/sol/priority-fees`,
+      `${baseUrl}/api/sol/tx-inspect`,
+      `${baseUrl}/api/sol/mint-audit`,
+    ],
+    accepts: endpoints[0].accepts,
     provider: {
       name: SERVICE_NAME,
       description:
@@ -65,62 +131,7 @@ export function buildX402Catalog(baseUrl = CANONICAL_URL) {
         "audit_solana_token_mint_paid",
       ],
     },
-    resources: [
-      {
-        method: "GET",
-        url: `${baseUrl}/api/sample/priority-fees`,
-        pricing: "FREE",
-        description: "Calibrated Solana priority-fee & Jito tip floor sample",
-      },
-      {
-        method: "GET",
-        url: `${baseUrl}/api/sample/tx-inspect`,
-        pricing: "FREE",
-        description: "Calibrated Solana transaction balance-delta & CU sample",
-      },
-      {
-        method: "GET",
-        url: `${baseUrl}/api/sample/mint-audit`,
-        pricing: "FREE",
-        description: "Calibrated SPL/Token-2022 mint & freeze authority audit sample",
-      },
-      {
-        method: "GET",
-        url: `${baseUrl}/api/sol/priority-fees`,
-        pricing: "$0.002 USDC (Base)",
-        description:
-          "Live Solana mainnet compute-unit priority-fee percentiles (p25/p50/p75/p90), Jito tip floor, and 200k/400k/1.4M CU swap USD costs",
-        accepts: buildAccept(
-          PRICING.priorityFeesAtomic,
-          "Solana priority-fee percentile oracle & Jito bundle tip floor ($0.002 Base USDC)",
-          `${baseUrl}/api/sol/priority-fees`
-        ),
-      },
-      {
-        method: "GET",
-        url: `${baseUrl}/api/sol/tx-inspect`,
-        pricing: "$0.002 USDC (Base)",
-        description:
-          "Live Solana transaction confirmation status, computeUnitsConsumed, USD fee & pre/post SOL + SPL balance deltas",
-        accepts: buildAccept(
-          PRICING.txInspectAtomic,
-          "Solana tx confirmation, compute units & balance-delta inspector ($0.002 Base USDC)",
-          `${baseUrl}/api/sol/tx-inspect`
-        ),
-      },
-      {
-        method: "GET",
-        url: `${baseUrl}/api/sol/mint-audit`,
-        pricing: "$0.002 USDC (Base)",
-        description:
-          "Live SPL/Token-2022 mintAuthority, freezeAuthority, top-10 holder concentration & DexScreener liquidity rug audit",
-        accepts: buildAccept(
-          PRICING.mintAuditAtomic,
-          "Solana SPL/Token-2022 mint rug & liquidity audit ($0.002 Base USDC)",
-          `${baseUrl}/api/sol/mint-audit`
-        ),
-      },
-    ],
+    endpoints,
   };
 }
 

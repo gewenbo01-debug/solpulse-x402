@@ -191,7 +191,9 @@ async function testHttpAndMcp() {
     const headRoot = await fetch(`${base}/`, { method: "HEAD" });
     assert.equal(headRoot.status, 200);
     const catalog = buildX402Catalog(base);
-    assert.equal(catalog.resources.length, 6);
+    assert.equal(catalog.resources.length, 3);
+    assert.equal(catalog.endpoints.length, 6);
+    assert.ok(Array.isArray(catalog.accepts) && catalog.accepts.length === 1);
 
     const mcpTools = await handleMcpRequest({ jsonrpc: "2.0", id: 1, method: "tools/list" }, { baseUrl: base });
     assert.equal(mcpTools.result.tools.length, 6);
