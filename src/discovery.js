@@ -128,62 +128,112 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
   return {
     openapi: "3.1.0",
     info: {
-      title: SERVICE_NAME,
+      title: `${SERVICE_NAME} API`,
       version: SERVICE_VERSION,
       description:
         "Zero-API-key Solana mainnet priority-fee percentiles, Jito tip floor, tx balance-delta inspector, and SPL/Token-2022 mint rug scanner via x402 Base USDC and MCP.",
+      "x-guidance":
+        "Use FREE /api/sample/priority-fees, /api/sample/tx-inspect, /api/sample/mint-audit for previews. Use PAID /api/sol/priority-fees ($0.002), /api/sol/tx-inspect ($0.002), or /api/sol/mint-audit ($0.002) via Base USDC x402.",
+      contact: { name: "Gewenbo", url: PAYMENT_PORTAL },
     },
     servers: [{ url: baseUrl }],
     paths: {
       "/api/health": {
-        get: { summary: "Service health check", responses: { 200: { description: "Healthy" } } },
+        get: {
+          operationId: "healthCheck",
+          summary: "Service health check",
+          security: [],
+          responses: { "200": { description: "Healthy" } },
+        },
+      },
+      "/api/sample/priority-fees": {
+        get: {
+          operationId: "sampleSolPriorityFees",
+          summary: "Free Solana priority-fee & Jito tip floor sample",
+          security: [],
+          responses: {
+            "200": { description: "Sample priority fees", content: { "application/json": { example: getSamplePriorityFees() } } },
+          },
+        },
+      },
+      "/api/sample/tx-inspect": {
+        get: {
+          operationId: "sampleSolTxInspect",
+          summary: "Free Solana transaction balance-delta sample",
+          security: [],
+          responses: {
+            "200": { description: "Sample tx inspect", content: { "application/json": { example: getSampleTxInspect() } } },
+          },
+        },
+      },
+      "/api/sample/mint-audit": {
+        get: {
+          operationId: "sampleSolMintAudit",
+          summary: "Free Solana SPL/Token-2022 mint rug audit sample",
+          security: [],
+          responses: {
+            "200": { description: "Sample mint audit", content: { "application/json": { example: getSampleMintAudit() } } },
+          },
+        },
       },
       "/api/sol/priority-fees": {
         get: {
+          operationId: "getSolanaPriorityFeesX402",
           summary: "Live Solana priority-fee percentiles & Jito tip floor ($0.002 Base USDC x402)",
-          "x-payment-info": { pricingMode: "fixed", priceUsd: "0.002", network: "eip155:8453" },
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.002", currency: "USD" },
+          },
           parameters: [
             { name: "accounts", in: "query", schema: { type: "string" }, example: DEFAULT_SAMPLE_ACCOUNT },
             { name: "maxUsdBudget", in: "query", schema: { type: "string" }, example: "0.05" },
           ],
           responses: {
-            200: {
+            "200": {
               description: "Priority-fee & Jito report",
               content: { "application/json": { example: getSamplePriorityFees() } },
             },
-            402: { description: "x402 Payment Required ($0.002 Base USDC)" },
+            "402": { description: "x402 Payment Required ($0.002 Base USDC)" },
           },
         },
       },
       "/api/sol/tx-inspect": {
         get: {
+          operationId: "inspectSolanaTxX402",
           summary: "Live Solana tx finality, CU & SOL/SPL balance deltas ($0.002 Base USDC x402)",
-          "x-payment-info": { pricingMode: "fixed", priceUsd: "0.002", network: "eip155:8453" },
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.002", currency: "USD" },
+          },
           parameters: [
             { name: "signature", in: "query", required: true, schema: { type: "string" }, example: DEFAULT_SAMPLE_SIG },
           ],
           responses: {
-            200: {
+            "200": {
               description: "Transaction inspection report",
               content: { "application/json": { example: getSampleTxInspect() } },
             },
-            402: { description: "x402 Payment Required ($0.002 Base USDC)" },
+            "402": { description: "x402 Payment Required ($0.002 Base USDC)" },
           },
         },
       },
       "/api/sol/mint-audit": {
         get: {
+          operationId: "auditSolanaMintX402",
           summary: "Live Solana SPL/Token-2022 mint rug & liquidity audit ($0.002 Base USDC x402)",
-          "x-payment-info": { pricingMode: "fixed", priceUsd: "0.002", network: "eip155:8453" },
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.002", currency: "USD" },
+          },
           parameters: [
             { name: "mint", in: "query", required: true, schema: { type: "string" }, example: DEFAULT_SAMPLE_MINT },
           ],
           responses: {
-            200: {
+            "200": {
               description: "Mint audit report",
               content: { "application/json": { example: getSampleMintAudit() } },
             },
-            402: { description: "x402 Payment Required ($0.002 Base USDC)" },
+            "402": { description: "x402 Payment Required ($0.002 Base USDC)" },
           },
         },
       },
